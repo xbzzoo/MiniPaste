@@ -56,7 +56,9 @@ export const listItems = (
 /** 搜索时 counts 是全部记录里命中的条数 */
 export const getOverview = (query: string) =>
   invoke<Overview>("get_overview", { query });
-export const pasteItem = (id: string) => invoke<void>("paste_item", { id });
+/** autoPaste 为 false 时只复制到剪贴板并收起面板，不模拟 ⌘V */
+export const pasteItem = (id: string, autoPaste: boolean) =>
+  invoke<void>("paste_item", { id, autoPaste });
 export const deleteItem = (id: string) => invoke<void>("delete_item", { id });
 export const hidePanel = () => invoke<void>("hide_panel");
 /** 坐标为相对面板左上角的 CSS 像素 */

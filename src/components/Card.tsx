@@ -15,14 +15,15 @@ interface CardProps {
   terms: string[];
   selected: boolean;
   onSelect: () => void;
-  onPaste: () => void;
+  /** 双击：只复制，不自动粘贴 */
+  onCopy: () => void;
   onDelete: () => void;
   /** 列表做了虚拟化，卡片由父组件绝对定位 */
   style?: CSSProperties;
 }
 
 export function Card(props: CardProps) {
-  const { item, terms, selected, onSelect, onPaste, onDelete, style } = props;
+  const { item, terms, selected, onSelect, onCopy, onDelete, style } = props;
   const type = typeKey(item);
 
   const handleDelete = (event: MouseEvent) => {
@@ -35,7 +36,7 @@ export function Card(props: CardProps) {
       style={style}
       className={`card type-${type}${selected ? " selected" : ""}`}
       onClick={onSelect}
-      onDoubleClick={onPaste}
+      onDoubleClick={onCopy}
     >
       <div className="card-head">
         <span className="card-type">

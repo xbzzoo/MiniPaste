@@ -89,11 +89,14 @@ pub async fn show_menu(app: AppHandle, x: f64, y: f64) -> CmdResult<()> {
     menu::popup_on_panel(&app, x, y).map_err(to_msg)
 }
 
-/// 提示音 → 写回剪贴板 → 收起面板 → 模拟 ⌘V。
+/// 提示音 → 写回剪贴板 → 收起面板 →（`auto_paste` 时）模拟 ⌘V。
+///
+/// 只有键盘回车才自动粘贴；鼠标双击只复制，由用户自己 ⌘V。用鼠标点面板时，
+/// 原 App 里的光标位置用户未必留意，直接粘进去容易落到不想要的输入框里。
 ///
 /// 必须是 async 命令：同步命令跑在主线程上，sleep 会卡住主线程，面板就没机会真正收起。
 #[tauri::command]
-pub async fn paste_item(app: AppHandle, id: String) -> CmdResult<()> {
+pub async fn paste_item(app: AppHandle, id: String, auto_paste: bool) -> CmdResult<()> {
     if app.state::<Settings>().get().paste_sound {
         native::play_paste_sound(&app);
     }
@@ -109,6 +112,9 @@ pub async fn paste_item(app: AppHandle, id: String) -> CmdResult<()> {
     let _ = app.emit(UPDATED_EVENT, ());
 
     panel::hide(&app).map_err(to_msg)?;
+    if !auto_paste {
+        return Ok(());
+    }
     // hide 是派发到主线程异步执行的；不等一下，⌘V 会赶在面板交还键盘焦点之前被面板自己吃掉
     tokio::time::sleep(Duration::from_millis(60)).await;
 

@@ -295,9 +295,10 @@ export default function App() {
     }
   }, [selected]);
 
-  const paste = async (item: Item) => {
+  // 回车自动粘贴；双击只复制，避免粘进原 App 里没留意的输入框
+  const paste = async (item: Item, autoPaste = true) => {
     try {
-      await pasteItem(item.id);
+      await pasteItem(item.id, autoPaste);
     } catch (err) {
       console.error("paste failed", err);
     }
@@ -499,7 +500,7 @@ export default function App() {
                   terms={terms}
                   selected={index === selected}
                   onSelect={() => setSelected(index)}
-                  onPaste={() => void paste(item)}
+                  onCopy={() => void paste(item, false)}
                   onDelete={() => void remove(item)}
                 />
               );
